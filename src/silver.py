@@ -6,7 +6,8 @@ Usage
     python src/silver.py --base data           # local run on data/bronze/...
 
 Input : <base>/bronze/usgs/usgs_eq_m5_2015_2024.csv
-Output: <base>/silver/earthquakes/   (Parquet, partitioned by year, overwrite = restartable)
+Output: <base>/silver/earthquakes/     (Parquet, partitioned by year, overwrite = restartable)
+        <base>/silver/quality_report/  (CSV: quality check, affected rows, action, example)
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from pyspark.sql import types as T
 
 import region_rules as rr
 from common import RAW_FILE_NAME, default_base, get_spark, log, path
+from quality import quality_report
 
 RAW_SCHEMA = T.StructType(
     [T.StructField(c, T.StringType()) for c in ["time"]]
@@ -111,7 +113,7 @@ def main() -> None:
     spark = get_spark("silver-earthquakes")
     raw = read_raw(spark, args.base).cache()
     log(f"Raw rows: {raw.count()}")
-    parsed = parse(raw)
+    parsed = parse(raw).cache()
     silver = clean(parsed).cache()
     n_silver = silver.count()
     log(f"Silver rows: {n_silver}")
@@ -119,6 +121,15 @@ def main() -> None:
     out = path(args.base, "silver", "earthquakes")
     silver.repartition("year").write.mode("overwrite").partitionBy("year").parquet(out)
     log(f"Written {out}")
+
+    rows = quality_report(parsed, n_silver)
+    log("Data quality report (check | affected rows | action | example):")
+    for check, n, action, example in rows:
+        log(f"  {check:<50} | {n:>6} | {action} | {example}")
+    report = spark.createDataFrame(rows, "check string, affected_rows long, action string, example string")
+    qr_out = path(args.base, "silver", "quality_report")
+    report.coalesce(1).write.mode("overwrite").option("header", True).csv(qr_out)
+    log(f"Written {qr_out}")
     silver.groupBy("country").count().orderBy(F.desc("count")).show(10, truncate=False)
     spark.stop()
 
