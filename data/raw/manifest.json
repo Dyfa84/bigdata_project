@@ -1,0 +1,9 @@
+{
+  "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2015-01-01&endtime=2025-01-01&minmagnitude=5&orderby=time-asc",
+  "downloaded_at_utc": "2026-12-07T16:15:56+00:00",
+  "license": "Public domain (U.S. Geological Survey)",
+  "bytes": 3120434,
+  "sha256": "777e3a72030bb6a2873cdfe76e387c89d477aba7627067bc8f884a08327b98fc",
+  "rows": 17003,
+  "columns": 22
+}
