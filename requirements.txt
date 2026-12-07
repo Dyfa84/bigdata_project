@@ -1,0 +1,6 @@
+# Versions available on the Onyxia "jupyter-pyspark" service; pin if you need exact reproduction
+pyspark>=3.5
+boto3>=1.34
+duckdb>=1.1
+pandas>=2.2
+pyarrow>=15

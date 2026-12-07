@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Local pipeline outputs (the real outputs live on S3)
+data/bronze/
+data/silver/
+data/gold/
+data/verification/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Secrets
+.env
+*.secret
+credentials*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

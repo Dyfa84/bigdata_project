@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# raw snapshot must stay byte-identical (sha256 check)
+data/raw/*.csv -text
+*.png binary
+*.pdf binary
