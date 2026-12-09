@@ -52,9 +52,9 @@ def get_spark(app_name: str):
 
     builder = (
         SparkSession.builder.appName(app_name)
-        # the Onyxia pod is limited to 2 GB / 4 CPU but local[*] sees all the host cores
-        .master(os.environ.get("SPARK_MASTER", "local[4]"))
-        .config("spark.driver.memory", os.environ.get("SPARK_DRIVER_MEMORY", "1g"))
+        # vscode pod on onyxia: 2 GB limit and code-server already uses ~1 GB (oom kill otherwise)
+        .master(os.environ.get("SPARK_MASTER", "local[2]"))
+        .config("spark.driver.memory", os.environ.get("SPARK_DRIVER_MEMORY", "512m"))
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.shuffle.partitions", "8")  # small data: avoid 200 tiny tasks
     )
