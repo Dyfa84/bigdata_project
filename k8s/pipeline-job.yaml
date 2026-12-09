@@ -4,7 +4,7 @@
 #   kubectl delete secret s3-creds --ignore-not-found
 #   kubectl create secret generic s3-creds --from-literal=AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID \
 #     --from-literal=AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY \
-#     --from-literal=AWS_SESSION_TOKEN=$AWS_SESSION_TOKEN --from-literal=AWS_S3_ENDPOINT=$AWS_S3_ENDPOINT
+#     --from-literal=AWS_SESSION_TOKEN=$AWS_SESSION_TOKEN --from-literal=AWS_S3_ENDPOINT=$AWS_S3_ENDPOINT --from-literal=S3_BUCKET=$LAB_BUCKET_NAME
 #   kubectl delete job bigdata-pipeline --ignore-not-found && kubectl apply -f k8s/pipeline-job.yaml
 #   kubectl get pods && kubectl logs -f job/bigdata-pipeline
 apiVersion: batch/v1
@@ -19,7 +19,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: pipeline
-          image: inseefrlab/onyxia-jupyter-pyspark:latest
+          image: inseefrlab/onyxia-vscode-pyspark:py3.14.7-spark4.3.0
           command:
             - bash
             - -c
@@ -29,7 +29,10 @@ spec:
               python src/ingest.py && python src/silver.py && python src/gold.py
           env:
             - name: S3_BUCKET
-              value: "__ONYXIA_ID__"
+              valueFrom:
+                secretKeyRef:
+                  name: s3-creds
+                  key: S3_BUCKET
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
@@ -52,8 +55,8 @@ spec:
                   key: AWS_S3_ENDPOINT
           resources:
             requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
               cpu: "1"
               memory: 2Gi
-            limits:
-              cpu: "2"
-              memory: 4Gi
