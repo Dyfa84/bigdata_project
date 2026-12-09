@@ -5,9 +5,9 @@
 - WILSON Benjamin
 
 ## Prerequisites
-- An Onyxia account (SSP Cloud) and a **Jupyter-pyspark** service (Python ≥ 3.10, Spark ≥ 3.5, Java 17), which provides the `AWS_*` S3 credentials as environment variables.
-- `pip install -r requirements.txt` (boto3, duckdb, pandas, pyarrow; pyspark is already in the service).
-- Optional: `kubectl` access to your Onyxia namespace to run the pipeline as a Kubernetes Job (`k8s/`).
+- An account on the course Onyxia (https://onyxia.adm.adaltas.cloud) and a **vscode-pyspark** service (v3.2.10: Python 3.14, Spark 4.3 with `hadoop-aws`, DuckDB, Java 21, `aws` CLI, `kubectl`).
+- `pip install -r requirements.txt` (adds boto3, pinned to the botocore version of the image).
+- Valid S3 credentials in the terminal (they expire, see Reproduction step 0).
 
 ## Dataset
 | | |
@@ -24,22 +24,29 @@ Is the yearly number of M ≥ 5 earthquakes stable over the decade?
 Results are checked against the official counts returned by the USGS `count` API.
 
 ## S3 paths
-Bucket: `s3://<ONYXIA_USER>/` (your Onyxia username), project prefix `bigdata_project/`.
+Endpoint `https://s3.seaweedfs.adm.adaltas.cloud`, bucket `s3://user-f-fares-ece/` (personal bucket, `$LAB_BUCKET_NAME`), project prefix `bigdata_project/`.
 | Layer | Path |
 |---|---|
 | Raw (bronze) | `bigdata_project/bronze/usgs/usgs_eq_m5_2015_2024.csv` + `manifest.json` |
 | Processed (silver) | `bigdata_project/silver/earthquakes/` (Parquet, partitioned by `year`), `bigdata_project/silver/quality_report/` |
 | Final (gold) | `bigdata_project/gold/yearly_counts/`, `bigdata_project/gold/country_summary/`, `bigdata_project/gold/depth_class/` |
+| Verification | `bigdata_project/verification/yearly_counts_check.csv` |
 
 ## Reproduction
-In a terminal of the Onyxia Jupyter-pyspark service:
+In a terminal of the vscode-pyspark service:
 ```bash
+# 0. refresh S3 credentials: paste the block from Onyxia > My account > Storage, then
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+export AWS_ACCESS_KEY_ID=$(aws configure get aws_access_key_id) AWS_SECRET_ACCESS_KEY=$(aws configure get aws_secret_access_key) \
+       AWS_SESSION_TOKEN=$(aws configure get aws_session_token) S3_BUCKET=$LAB_BUCKET_NAME
 git clone https://github.com/Dyfa84/bigdata_project.git && cd bigdata_project
 pip install -r requirements.txt
-export S3_BUCKET=<ONYXIA_USER>
 python src/ingest.py          # 1. bronze: upload the raw snapshot (add --source usgs to re-download)
 python src/silver.py          # 2. silver: clean + quality report (PySpark)
 python src/gold.py            # 3. gold: final tables (PySpark)
+python src/verify.py          # 4. check gold against DuckDB on raw + USGS count API (exit 1 if mismatch)
+aws s3 ls --recursive s3://$S3_BUCKET/bigdata_project/
 ```
+Spark runs in `local[2]` with 512 MB of driver memory (the pod is limited to 2 GB, override with `SPARK_MASTER` / `SPARK_DRIVER_MEMORY`).
 Local run without S3: `python src/ingest.py --no-upload` then `python src/silver.py --base data`.
 **Restart:** every step overwrites its own output (`mode("overwrite")`, same S3 keys), so a failed step is simply re-run; steps only depend on the previous layer on S3.
