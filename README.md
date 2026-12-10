@@ -1,4 +1,4 @@
-# Big Data project – Gr123 – Worldwide M5+ earthquakes (2015–2024)
+# Big Data project – Gr01 – Worldwide M5+ earthquakes (2015–2024)
 
 ## Authors
 - FARES Fady
