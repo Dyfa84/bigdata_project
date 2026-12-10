@@ -47,6 +47,7 @@ python src/gold.py            # 3. gold: final tables (PySpark)
 python src/verify.py          # 4. check gold against DuckDB on raw + USGS count API (exit 1 if mismatch)
 aws s3 ls --recursive s3://$S3_BUCKET/bigdata_project/
 ```
+To run steps 1 to 3 as a Kubernetes job, follow the commands at the top of `k8s/pipeline-job.yaml`.
 Spark runs in `local[2]` with 512 MB of driver memory (the pod is limited to 2 GB, override with `SPARK_MASTER` / `SPARK_DRIVER_MEMORY`).
 Local run without S3: `python src/ingest.py --no-upload` then `python src/silver.py --base data`.
 **Restart:** every step overwrites its own output (`mode("overwrite")`, same S3 keys), so a failed step is simply re-run; steps only depend on the previous layer on S3.
