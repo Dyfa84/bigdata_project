@@ -1,4 +1,4 @@
-# Plan de travail et de commits – Gr01
+# Plan de travail et de commits – Gr09
 
 Équipe : **FARES Fady** (F) · **WILSON Benjamin** (B)
 Rendu : **vendredi 11 décembre 2026** (rapport PDF par email + dépôt public)
@@ -80,7 +80,7 @@ pour que les deux contributions soient visibles. Petits commits, messages
 
 ### Vendredi 11 décembre
 Envoi de l'email avant la fin de journée :
-`Big Data project - Gr01 - FARES Fady - WILSON Benjamin` + rapport PDF (≤ 4 pages).
+`Big Data project - Gr09 - FARES Fady - WILSON Benjamin` + rapport PDF (≤ 4 pages).
 
 ## Tâches détaillées de Benjamin
 
